@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TJSDS mizanpaj aracı</title>
+<meta name="claude:search" content="Kabul edilmiş bir makalenin Word dosyasını Turkish Journal of Statistics and Data Science şablonuna göre biçimlendiren tarayıcı aracı. Dosya yüklenir, künye bilgileri girilir; biçimlenmiş .docx ve kontrol raporu indirilir. Dosyalar tarayıcıda işlenir, sunucuya gönderilmez.">
+<style>
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-display:swap;src:url(fonts/source-serif-4-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-display:swap;src:url(fonts/source-serif-4-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* VOICE: calm editorial office tool, precise.
+   IDEA: the journal's own proof page: banner teal, ruled front-matter table, a checklist in the margin.
+   PICTURE: the working tool itself: drop zone + citation form, results as an editor's checklist.
+   COLOUR and TYPE: paper white, ink, journal teal #0b6b6b, flag red/amber; Source Serif 4 titles, Source Sans 3 text.
+   LAYOUT: one column up to 980px; form in two columns above 760px; results below. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#111615);--panel:light-dark(#ffffff,#18201f);--ink:light-dark(#141a19,#e8eeec);--mute:light-dark(#55615f,#9fb0ad);--rule:light-dark(#d9dfdd,#2b3634);--teal:light-dark(#0b6b6b,#4fc2bd);--tealbg:light-dark(#e6f1ef,#15302e);--red:light-dark(#b42318,#ff8a7f);--amber:light-dark(#9a4a00,#f5b35b);--blue:light-dark(#1d4ed8,#8fb0ff);--green:light-dark(#067647,#5fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{border-bottom:2px solid var(--ink);padding:28px 0 14px;background:linear-gradient(var(--tealbg),var(--bg))}
+.mast .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.mast .jn{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(19px,2.4vw,24px);font-weight:600;color:var(--ink)}
+.mast h1{font-size:clamp(30px,4.6vw,44px);margin:14px 0 6px;color:var(--teal)}
+.mast p{margin:0;max-width:64ch;color:var(--mute)}
+</style>
+<header class="mast"><div class="wrap">
+  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.2.0</span></div>
+  <h1>Mizanpaj aracı</h1>
+  <p>Kabul edilmiş makalenin Word dosyasını yükleyin. Araç dosyayı derginin Türkçe ya da İngilizce şablonuna yerleştirir, biçimini düzeltir ve düzeltilemeyenleri raporlar. Dosyalar bu tarayıcıda işlenir, hiçbir yere gönderilmez.</p>
+</div></header>
+
+<style>
+.tool{padding:28px 0 8px;display:grid;gap:22px}
+@media(min-width:760px){.tool{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:20px}
+.card h2{font-size:20px;margin:0 0 4px}.hint{font-size:14px;color:var(--mute);margin:0 0 14px}
+.drop{display:block;border:1.5px dashed var(--teal);border-radius:8px;padding:20px;text-align:center;cursor:pointer;background:var(--tealbg);transition:background .15s}
+.drop:hover,.drop.over{background:light-dark(#d7ebe8,#1c3b39)}
+.drop strong{display:block;color:var(--teal)}.drop span{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop.small{padding:12px;margin-top:12px}
+.card.files{display:flex;flex-direction:column}
+.card.files .drop{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:118px;padding:18px}
+.card.files .drop + .drop{margin-top:14px}
+.drop .ico{width:30px;height:30px;color:var(--teal)}
+.drop .tag{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);opacity:.8}
+.drop:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.f.full{grid-column:1/-1}
+.f input,.f select{height:44px;border:1px solid var(--rule);border-radius:6px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px}
+.f input:focus,.f select:focus{outline:3px solid var(--teal);outline-offset:1px}
+.detected{font-size:13px;color:var(--teal);min-height:1.2em;margin:10px 0 0}
+.confirm{margin-top:14px;padding:12px;border-radius:8px;background:light-dark(#fff6e5,#33270f);border:1px solid var(--amber);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.confirm[hidden]{display:none}.confirm span{flex:1 1 220px}
+.btn.small{height:44px;font-size:15px;padding:0 16px}
+</style>
+<main class="wrap">
+<style>
+.guide{margin:24px 0 0;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+.guide summary{cursor:pointer;padding:14px 20px;font-weight:600;color:var(--teal);list-style:none;display:flex;justify-content:space-between;gap:12px}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"Göster";font-weight:400;font-size:14px;color:var(--mute)}
+.guide[open] summary::after{content:"Gizle"}
+.guide summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:10px}
+.guide .in{padding:0 20px 18px}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
+@media(min-width:760px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.steps li{counter-increment:s;font-size:14px;color:var(--mute);border-top:2px solid var(--teal);padding-top:8px}
+.steps li::before{content:counter(s);font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:20px;color:var(--teal);display:block}
+.steps b{color:var(--ink);font-weight:600}
+.guide .more{font-size:14px;color:var(--mute);margin:14px 0 0;padding-left:18px}
+.guide .more li{margin:3px 0}
+</style>
+<details class="guide" id="guide">
+  <summary>Nasıl kullanılır?</summary>
+  <div class="in">
+    <ol class="steps">
+      <li><b>Dosyaları yükleyin.</b> Kabul edilen son Word dosyası ve yazarın Başlık Sayfası. Dosya adında TJSDS-0045 gibi bir numara varsa makale no oradan alınır; doğruysa “Onayla”ya basın.</li>
+      <li><b>Künyeyi girin.</b> Makale türü, gönderim ve kabul tarihleri, yıl, cilt. DOI alındıysa girin; yoksa boş bırakılabilir.</li>
+      <li><b>Biçimlendirin ve indirin.</b> “Biçimlendir ve kontrol et”e basın; Word dosyasını ve raporu indirin. Dosya adı arşiv düzenindedir: “TJSDS - Volume 02 (2026); 45.docx”.</li>
+      <li><b>Raporu uygulayın.</b> Önce “Mutlaka düzeltilmeli”, sonra “Kontrol edilmeli” maddeleri. Sarı işaretli seçeneklerden uygun olanı bırakın. Word'de Ctrl+A, sonra F9.</li>
+    </ol>
+    <ul class="more">
+      <li>Dosyalar yalnızca bu tarayıcıda işlenir, hiçbir yere gönderilmez.</li>
+      <li>İlk açılışta motor yaklaşık 20 MB indirir (birkaç saniye ile bir dakika arası). Bilgisayarda güncel Chrome, Edge ya da Firefox ile kullanın.</li>
+      <li>Türkçe ya da İngilizce şablon makalenin dilinden kendiliğinden seçilir. Görsellere dokunulmaz; çözünürlükleri raporda yazar.</li>
+    </ul>
+  </div>
+</details>
+<section class="tool" aria-label="Dosya ve künye">
+  <div class="card files">
+    <h2>1. Dosyalar</h2>
+    <p class="hint">Kabul edilen son sürüm ve Başlık Sayfası (.docx). Dil, Türkçe/İngilizce şablon için otomatik algılanır; yazar bilgileri iki dosya arasında karşılaştırılır.</p>
+    <label class="drop" id="dropMain"><input type="file" id="fileMain" accept=".docx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><strong>Makale (.docx)</strong><span id="nameMain">Seçin ya da buraya bırakın</span></label>
+    <label class="drop" id="dropTitle"><input type="file" id="fileTitle" accept=".docx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><strong>Başlık Sayfası (.docx)</strong><span id="nameTitle">Yazar, kurum, ORCID ve e-posta kontrolü için</span></label>
+    <p class="detected" id="detected"></p>
+  </div>
+  <form class="card" id="meta" autocomplete="off">
+    <h2>2. Künye bilgileri</h2>
+    <p class="hint">İlk sayfanın üst bilgisine ve tarih satırına yazılır. Makalede bulunan tarihler kendiliğinden gelir.</p>
+    <div class="grid">
+      <label class="f full">Makale türü
+        <select id="article_type"><option value="">Makaleden al</option><option value="research">Araştırma Makalesi / Research Article</option><option value="review">Derleme / Review</option></select></label>
+      <label class="f">Gönderim tarihi<input id="received" placeholder="gg.aa.yyyy" inputmode="numeric"></label>
+      <label class="f">Kabul tarihi<input id="accepted" placeholder="gg.aa.yyyy" inputmode="numeric"></label>
+      <label class="f">Yıl<input id="year" inputmode="numeric" placeholder="2026"></label>
+      <label class="f">Cilt<input id="volume" placeholder="7" inputmode="numeric"></label>
+      <label class="f">Makale no<input id="article_id" placeholder="45" inputmode="numeric"></label>
+      <label class="f">DOI<input id="doi" placeholder="10.xxxx/tjsds.xxxxxxx"></label>
+    </div>
+    <div class="confirm" id="confirmBox" hidden><span id="confirmText"></span><button type="button" class="btn small" id="confirmOk">Onayla</button><button type="button" class="btn ghost small" id="confirmEdit">Değiştir</button></div>
+  </form>
+</section>
+
+<style>
+.go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:6px 0 26px;border-bottom:1px solid var(--rule)}
+.btn{height:48px;padding:0 22px;border-radius:8px;border:0;background:var(--teal);color:light-dark(#fff,#062322);font-weight:600;font-size:17px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal);height:44px;font-size:16px}
+.status{font-size:15px;color:var(--mute)}
+.bar{width:180px;height:6px;background:var(--rule);border-radius:3px;overflow:hidden;display:none}.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+</style>
+<section class="go">
+  <button class="btn" id="run" disabled>Biçimlendir ve kontrol et</button>
+  <div class="bar" id="bar"><i id="barFill"></i></div>
+  <span class="status" id="status" role="status">Motor hazırlanıyor…</span>
+</section>
+
+<style>
+.res{padding:26px 0 60px;display:none}
+.res h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px}
+.sum{color:var(--mute);margin:0 0 16px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.pill{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;border:1.5px solid currentColor}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 26px}
+.grp h3{font-size:16px;margin:22px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
+.grp ul{list-style:none;margin:0;padding:0}
+.grp li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px dotted var(--rule);font-size:15px}
+.grp li b{font-weight:600;font-size:12px;color:var(--mute);text-transform:none;padding-top:2px}
+@media(max-width:600px){.grp li{grid-template-columns:1fr;gap:0}}
+.note{font-size:14px;color:var(--mute);max-width:70ch}
+</style>
+<section class="res" id="res" aria-live="polite">
+  <h2 id="resTitle">Sonuç</h2>
+  <p class="sum" id="resSum"></p>
+  <div class="pills" id="pills"></div>
+  <div class="dl"><button class="btn" id="dlDocx">Word dosyasını indir</button><button class="btn ghost" id="dlRep">Raporu indir (.html)</button></div>
+  <div id="groups"></div>
+  <p class="note">Çıktıda sarı zeminli kırmızı yazılar ve sarı işaretli seçenek cümleleri, yazarın durumuna göre karar verilecek yerlerdir: uygun seçenek bırakılır, köşeli parantezli yerler doldurulur, diğerleri silinir; hiçbiri uymuyorsa yazarla birlikte uygun ifade yazılır. Word'de dosyayı açınca Ctrl+A, sonra F9 ile tablo ve şekil numaralarını güncelleyin. Word denklemleri korunur; düz metin olarak yazılmış denklemler Word denklemine çevrilir; MathType ya da resim olarak eklenmiş denklemler raporda listelenir. Görsellere dokunulmaz; her şeklin çözünürlüğü raporda yazar. Görsel eklerken Word'de Dosya → Seçenekler → Gelişmiş → “Resim Boyutu ve Kalitesi”: “Dosyadaki resimleri sıkıştırma” işaretli, “Varsayılan çözünürlük” “Yüksek doğruluk” olmalı.</p>
+</section>
+</main>
+
+<script src="pyodide/pyodide.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const LEVELS = [["must","Mutlaka düzeltilmeli","var(--red)"],["should","Kontrol edilmeli","var(--amber)"],["info","Bilgi / otomatik yapılanlar","var(--blue)"],["ok","Uygun","var(--green)"]];
+const CATS = {front:"Ön kısım",structure:"Bölümler",headings:"Başlıklar",figures:"Şekiller",tables:"Tablolar",equations:"Denklemler",numbers:"Sayılar",references:"Kaynaklar",leftovers:"Şablon artığı",file:"Dosya",header:"Üst/alt bilgi",layout:"Sayfa düzeni"};
+let outName = "";
+let py = null, mainBytes = null, mainName = "", titleBytes = null, outDocx = null, outReport = null, idPending = false;
+const status = (t, pct) => { $("status").textContent = t; if (pct == null) { $("bar").style.display = "none"; } else { $("bar").style.display = "block"; $("barFill").style.width = pct + "%"; } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// remember the citation fields that repeat across papers of one issue
+const keep = ["year","volume"];
+try { for (const k of keep) { const v = localStorage.getItem("tjsds_" + k); if (v) $(k).value = v; } } catch (e) {}
+try { if (!localStorage.getItem("tjsds_seen")) { $("guide").open = true; localStorage.setItem("tjsds_seen", "1"); } } catch (e) { $("guide").open = true; }
+if (!$("year").value) $("year").value = String(new Date().getFullYear());
+
+async function boot() {
+  try {
+    status("Python motoru hazırlanıyor (ilk açılışta 15–30 sn)…", 10);
+    const b64 = s => { const bin = atob(s); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; };
+    const std = await fetch("stdlib.json").then(r => r.json());
+    const stdURL = URL.createObjectURL(new Blob([b64(std.b64)]));
+    status("Python başlatılıyor…", 35);
+    py = await loadPyodide({ indexURL: "pyodide/", stdLibURL: stdURL });
+    status("Kütüphaneler yükleniyor…", 55);
+    const lx = await fetch("lxml.json").then(r => r.json());
+    py.unpackArchive(b64(lx.b64), "wheel");
+    status("Dergi şablonları hazırlanıyor…", 75);
+    const [eng, tpl] = await Promise.all([fetch("engine.json").then(r => r.json()), fetch("templates.json").then(r => r.json())]);
+    for (const [path, src] of Object.entries(eng)) {
+      const full = "/lib/" + path;
+      py.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
+      py.FS.writeFile(full, src);
+    }
+    py.globals.set("TPL_JSON", JSON.stringify(tpl));
+    await py.runPythonAsync(`
+import sys, json, base64, io, zipfile, os
+sys.path.insert(0, "/lib")
+tpl = json.loads(TPL_JSON); del TPL_JSON
+os.makedirs("/lib/tjsds/templates", exist_ok=True)
+for lang in ("tr", "en"):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, kind, val in tpl[lang]:
+            z.writestr(name, val.encode("utf8") if kind == "t" else base64.b64decode(tpl["blobs"][val]))
+    open("/lib/tjsds/templates/%s.docx" % lang, "wb").write(buf.getvalue())
+del tpl
+import tjsds
+`);
+    status("Hazır. Makale dosyasını ve Başlık Sayfası'nı seçin.", null);
+    if (mainBytes) await detect();
+    refresh();
+  } catch (e) {
+    status("Motor yüklenemedi: " + e.message + " — sayfayı yenileyin.", null);
+  }
+}
+
+function refresh(quiet) {
+  $("run").disabled = !(py && mainBytes && titleBytes) || idPending;
+  if (quiet) return;
+  if (py && mainBytes && !titleBytes) status("Başlık Sayfası dosyasını da ekleyin.", null);
+  else if (idPending) status("Dosya adından bulunan makale numarasını onaylayın.", null);
+  else if (py && mainBytes && titleBytes) status("Hazır.", null);
+}
+$("confirmOk").addEventListener("click", () => { idPending = false; $("confirmBox").hidden = true; refresh(); });
+$("confirmEdit").addEventListener("click", () => { idPending = false; $("confirmBox").hidden = true; $("article_id").focus(); $("article_id").select(); refresh(); });
+$("article_id").addEventListener("input", () => { if (idPending) { idPending = false; $("confirmBox").hidden = true; refresh(); } });
+
+async function readFile(file, which) {
+  if (!file) return;
+  if (!/\.docx$/i.test(file.name)) { status("Yalnızca .docx dosyaları işlenebilir (.doc ise Word'de .docx olarak kaydedin).", null); return; }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (which === "main") {
+    mainBytes = bytes; mainName = file.name; $("nameMain").textContent = file.name;
+    $("res").style.display = "none";
+    if (py) detect();
+  } else { titleBytes = bytes; $("nameTitle").textContent = file.name; }
+  refresh();
+}
+
+async function detect() {
+  try {
+    py.globals.set("SRC", mainBytes); py.globals.set("FNAME", mainName);
+    const info = JSON.parse(await py.runPythonAsync(`import json, tjsds\njson.dumps(tjsds.inspect(bytes(SRC.to_py()), str(FNAME)), ensure_ascii=False)`));
+    if (info.submission_id) {
+      $("article_id").value = info.submission_id; idPending = true;
+      $("confirmText").textContent = `Makale no, dosya adındaki gönderim numarasından alındı: ${info.submission_id}. Doğru mu?`;
+      $("confirmBox").hidden = false;
+    }
+    refresh();
+    for (const k of ["received","accepted"]) if (info[k] && !$(k).value) $(k).value = info[k];
+    if (info.article_type && !$("article_type").value) $("article_type").value = /review|derleme/i.test(info.article_type) ? "review" : "research";
+    $("detected").textContent = (info.lang === "tr" ? "Türkçe makale" : "İngilizce makale") + (info.title ? " · " + info.title.slice(0, 90) : "") + (info.authors.length ? " · " + info.authors.length + " yazar" : " · yazar satırı bulunamadı");
+  } catch (e) { $("detected").textContent = "Dosya okunamadı: " + e.message.split("\n").slice(-2).join(" "); }
+}
+
+for (const [id, inp, which] of [["dropMain","fileMain","main"],["dropTitle","fileTitle","title"]]) {
+  const z = $(id);
+  const take = files => readFile(files[0], which);
+  $(inp).addEventListener("change", e => take(e.target.files));
+  z.addEventListener("dragover", e => { e.preventDefault(); z.classList.add("over"); });
+  z.addEventListener("dragleave", () => z.classList.remove("over"));
+  z.addEventListener("drop", e => { e.preventDefault(); z.classList.remove("over"); take(e.dataTransfer.files); });
+}
+$("meta").addEventListener("submit", e => e.preventDefault());
+
+const dateOk = v => !v || /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(v);
+
+$("run").addEventListener("click", async () => {
+  const meta = {};
+  for (const k of ["received","accepted","year","volume","article_id","doi"]) { const v = $(k).value.trim(); if (v) meta[k] = v; }
+  if (!dateOk(meta.received) || !dateOk(meta.accepted)) { status("Tarihleri gg.aa.yyyy biçiminde yazın (örn. 12.03.2026).", null); return; }
+  const t = $("article_type").value; if (t) meta.article_type = t === "review" ? "Review" : "Research Article";
+  try { for (const k of keep) localStorage.setItem("tjsds_" + k, $(k).value.trim()); } catch (e) {}
+  $("run").disabled = true; status("Biçimlendiriliyor…", 60);
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    py.globals.set("SRC", mainBytes); py.globals.set("TP", titleBytes); py.globals.set("META", JSON.stringify(meta)); py.globals.set("FNAME", mainName);
+    const res = await py.runPythonAsync(`
+import json, tjsds
+_tp = bytes(TP.to_py()) if TP is not None else None
+_out, _rep = tjsds.process(bytes(SRC.to_py()), json.loads(META), title_page=_tp)
+_html = tjsds.report_html(_rep, FNAME)
+json.dumps(dict(rep=_rep, html=_html), ensure_ascii=False)`);
+    const out = py.globals.get("_out").toJs(); outDocx = new Uint8Array(out);
+    const r = JSON.parse(res); outReport = r.html; outName = r.rep.filename || (base() + "_TJSDS"); show(r.rep);
+    status("Bitti. Sonuç aşağıda; Word dosyasını ve raporu indirebilirsiniz.", null);
+  } catch (e) {
+    status("Hata: " + e.message.split("\n").filter(Boolean).slice(-1)[0], null);
+  }
+  refresh(true);
+});
+
+function show(rep) {
+  const s = rep.summary;
+  $("resTitle").textContent = s.baslik || "Sonuç";
+  $("resSum").textContent = `${s.dil} makale · ${s.yazarlar || "yazar yok"} · ${s.bolum_sayisi} ana bölüm, ${s.sekil} şekil, ${s.tablo} tablo, ${s.denklem} denklem, ${s.kaynak} kaynak`;
+  const counts = Object.fromEntries(LEVELS.map(([k]) => [k, rep.findings.filter(f => f[0] === k).length]));
+  $("pills").innerHTML = LEVELS.map(([k, n, c]) => `<span class="pill" style="color:${c}">${esc(n)}: ${counts[k]}</span>`).join("");
+  $("groups").innerHTML = LEVELS.filter(([k]) => counts[k]).map(([k, n, c]) => `<div class="grp"><h3 style="color:${c}">${esc(n)} (${counts[k]})</h3><ul>${
+    rep.findings.filter(f => f[0] === k).map(f => `<li><b>${esc(CATS[f[1]] || f[1])}</b><span>${esc(f[2])}</span></li>`).join("")}</ul></div>`).join("");
+  $("res").style.display = "block";
+  $("res").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+const base = () => mainName.replace(/\.docx$/i, "").replace(/[^\w.\- ğüşıöçĞÜŞİÖÇ]/g, "_");
+async function save(filename, data) {
+  let d = null;
+  try { d = await window.claude?.use?.("downloads"); } catch (e) {}
+  if (d) {
+    try { await d.save({ filename, data }); return; }
+    catch (e) { if (e && e.code === "declined") return; }
+  }
+  // outside the artifact viewer (e.g. the page saved and opened on its own)
+  const url = URL.createObjectURL(new Blob([data]));
+  const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+$("dlDocx").addEventListener("click", () => outDocx && save(outName + ".docx", new Blob([outDocx])));
+$("dlRep").addEventListener("click", () => outReport && save(outName + " - rapor.html", outReport));
+
+boot();
+}
+</script>
+</body>
+</html>

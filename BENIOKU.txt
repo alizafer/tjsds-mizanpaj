@@ -1,0 +1,20 @@
+TJSDS mizanpaj aracı – web sitesi dosyaları (sürüm 1.2.0)
+
+Bu klasör, claude.ai'deki aracın aynısıdır ve herhangi bir web sunucusunda çalışır. Claude hesabı gerekmez,
+başka sitelere bağlanmaz; makaleler kullanan kişinin tarayıcısında işlenir, sunucuya gönderilmez.
+
+Klasördeki her şey (index.html, engine.json, templates.json, stdlib.json, lxml.json, pyodide/ ve fonts/
+klasörleri) aynı düzenle birlikte yüklenmelidir. index.html'i bilgisayarda çift tıklayarak açmak çalışmaz;
+dosyaların bir web adresinden sunulması gerekir.
+
+GitHub Pages ile yayımlama (ücretsiz):
+1. github.com'da bir hesapla yeni, herkese açık (Public) bir depo oluşturun, örneğin "tjsds-mizanpaj".
+2. Depo sayfasında "Add file" → "Upload files" ile bu klasörün İÇİNDEKİ tüm dosya ve klasörleri sürükleyip
+   bırakın, "Commit changes" deyin.
+3. Settings → Pages bölümünde "Branch" olarak "main" ve "/ (root)" seçip kaydedin.
+4. Bir iki dakika sonra araç şu adreste açılır: https://<kullanıcı-adı>.github.io/tjsds-mizanpaj/
+
+Üniversite ya da dergi sunucusu: klasörün içeriğini bir web klasörüne kopyalamak yeterlidir. Sunucu .wasm
+dosyalarını "application/wasm" türüyle sunmalıdır (çoğu sunucu bunu kendiliğinden yapar).
+
+Güncelleme: yeni sürümde gelen dosyalar eskilerinin üzerine yazılır; adres değişmez.
