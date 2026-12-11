@@ -37,7 +37,7 @@ button,input,select{font:inherit}
 .mast p{margin:0;max-width:64ch;color:var(--mute)}
 </style>
 <header class="mast"><div class="wrap">
-  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.2.0</span></div>
+  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.3.1</span></div>
   <h1>Mizanpaj aracı</h1>
   <p>Kabul edilmiş makalenin Word dosyasını yükleyin. Araç dosyayı derginin Türkçe ya da İngilizce şablonuna yerleştirir, biçimini düzeltir ve düzeltilemeyenleri raporlar. Dosyalar bu tarayıcıda işlenir, hiçbir yere gönderilmez.</p>
 </div></header>
@@ -168,7 +168,7 @@ label.f.full{grid-column:1/-1}
 <script>
 {
 const $ = id => document.getElementById(id);
-const LEVELS = [["must","Mutlaka düzeltilmeli","var(--red)"],["should","Kontrol edilmeli","var(--amber)"],["info","Bilgi / otomatik yapılanlar","var(--blue)"],["ok","Uygun","var(--green)"]];
+const LEVELS = [["must","Mutlaka düzeltilmeli","var(--red)"],["should","Kontrol edilmeli","var(--amber)"],["change","Yapılan değişiklikler","var(--teal)"],["info","Otomatik yapılan biçimlendirmeler ve bilgiler","var(--blue)"],["ok","Uygun","var(--green)"]];
 const CATS = {front:"Ön kısım",structure:"Bölümler",headings:"Başlıklar",figures:"Şekiller",tables:"Tablolar",equations:"Denklemler",numbers:"Sayılar",references:"Kaynaklar",leftovers:"Şablon artığı",file:"Dosya",header:"Üst/alt bilgi",layout:"Sayfa düzeni"};
 let outName = "";
 let py = null, mainBytes = null, mainName = "", titleBytes = null, outDocx = null, outReport = null, idPending = false;
