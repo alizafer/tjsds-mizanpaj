@@ -37,7 +37,7 @@ button,input,select{font:inherit}
 .mast p{margin:0;max-width:64ch;color:var(--mute)}
 </style>
 <header class="mast"><div class="wrap">
-  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.4.2</span></div>
+  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.4.3</span></div>
   <h1>Mizanpaj aracı</h1>
   <p>Kabul edilmiş makalenin Word dosyasını yükleyin. Araç dosyayı derginin Türkçe ya da İngilizce şablonuna yerleştirir, biçimini düzeltir ve düzeltilemeyenleri raporlar. Dosyalar bu tarayıcıda işlenir, hiçbir yere gönderilmez (isteğe bağlı kaynak doğrulama açılırsa yalnızca kaynakça satırları Crossref'e gönderilir).</p>
 </div></header>
@@ -180,7 +180,8 @@ const $ = id => document.getElementById(id);
 const LEVELS = [["must","Mutlaka düzeltilmesi gerekenler","var(--red)"],["should","Kontrol edilmesi gerekenler","var(--amber)"],["change","Yapılan değişiklikler","var(--teal)"],["info","Otomatik olarak uygulanan biçimlendirmeler","var(--blue)"],["ok","Uygun bulunanlar","var(--green)"]];
 const CATS = {front:"Ön kısım",structure:"Bölümler",headings:"Başlıklar",figures:"Şekiller",tables:"Tablolar",equations:"Denklemler",numbers:"Sayılar",references:"Kaynaklar",leftovers:"Şablon artığı",file:"Dosya",header:"Üst/alt bilgi",layout:"Sayfa düzeni"};
 let outName = "";
-let refInfo = null;
+let refInfo = null, engineVer = "";
+const VER = "1.4.3";  // keep equal to tjsds.__version__; also busts the browser's cache of the .json files
 let py = null, mainBytes = null, mainName = "", titleBytes = null, outDocx = null, outReport = null, idPending = false;
 const status = (t, pct) => { $("status").textContent = t; if (pct == null) { $("bar").style.display = "none"; } else { $("bar").style.display = "block"; $("barFill").style.width = pct + "%"; } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -195,15 +196,15 @@ async function boot() {
   try {
     status("Python motoru hazırlanıyor (ilk açılışta 15–30 sn)…", 10);
     const b64 = s => { const bin = atob(s); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; };
-    const std = await fetch("stdlib.json").then(r => r.json());
+    const std = await fetch(`stdlib.json?v=${VER}`).then(r => r.json());
     const stdURL = URL.createObjectURL(new Blob([b64(std.b64)]));
     status("Python başlatılıyor…", 35);
     py = await loadPyodide({ indexURL: "pyodide/", stdLibURL: stdURL });
     status("Kütüphaneler yükleniyor…", 55);
-    const lx = await fetch("lxml.json").then(r => r.json());
+    const lx = await fetch(`lxml.json?v=${VER}`).then(r => r.json());
     py.unpackArchive(b64(lx.b64), "wheel");
     status("Dergi şablonları hazırlanıyor…", 75);
-    const [eng, tpl] = await Promise.all([fetch("engine.json").then(r => r.json()), fetch("templates.json").then(r => r.json())]);
+    const [eng, tpl] = await Promise.all([fetch(`engine.json?v=${VER}`).then(r => r.json()), fetch(`templates.json?v=${VER}`).then(r => r.json())]);
     for (const [path, src] of Object.entries(eng)) {
       const full = "/lib/" + path;
       py.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
@@ -224,6 +225,8 @@ for lang in ("tr", "en"):
 del tpl
 import tjsds
 `);
+    engineVer = py.runPython("tjsds.__version__");
+    if (engineVer !== VER) { status(`Uyarı: sayfa ${VER}, motor dosyası (engine.json) ${engineVer} sürümünde. engine.json da güncellenmeli; ardından sayfa Ctrl+F5 ile yenilenmelidir.`, null); refresh(true); return; }
     status("Hazır. Makale dosyasını ve Başlık Sayfası'nı seçin.", null);
     if (mainBytes) await detect();
     refresh();
@@ -264,7 +267,7 @@ async function detect() {
       $("confirmText").textContent = `Makale no, dosya adındaki gönderim numarasından alındı: ${info.submission_id}. Doğru mu?`;
       $("confirmBox").hidden = false;
     }
-    refInfo = { n: info.n_refs || 0, doi: info.n_doi || 0 }; showEstimate();
+    refInfo = info.n_refs === undefined ? null : { n: info.n_refs, doi: info.n_doi || 0 }; showEstimate();
     refresh();
     for (const k of ["received","accepted"]) if (info[k] && !$(k).value) $(k).value = info[k];
     if (info.article_type && !$("article_type").value) $("article_type").value = /review|derleme/i.test(info.article_type) ? "review" : "research";
