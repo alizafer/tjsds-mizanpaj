@@ -37,9 +37,9 @@ button,input,select{font:inherit}
 .mast p{margin:0;max-width:64ch;color:var(--mute)}
 </style>
 <header class="mast"><div class="wrap">
-  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.4.1</span></div>
+  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.4.2</span></div>
   <h1>Mizanpaj aracı</h1>
-  <p>Kabul edilmiş makalenin Word dosyasını yükleyin. Araç dosyayı derginin Türkçe ya da İngilizce şablonuna yerleştirir, biçimini düzeltir ve düzeltilemeyenleri raporlar. Dosyalar bu tarayıcıda işlenir, hiçbir yere gönderilmez.</p>
+  <p>Kabul edilmiş makalenin Word dosyasını yükleyin. Araç dosyayı derginin Türkçe ya da İngilizce şablonuna yerleştirir, biçimini düzeltir ve düzeltilemeyenleri raporlar. Dosyalar bu tarayıcıda işlenir, hiçbir yere gönderilmez (isteğe bağlı kaynak doğrulama açılırsa yalnızca kaynakça satırları Crossref'e gönderilir).</p>
 </div></header>
 
 <style>
@@ -95,7 +95,7 @@ label.f.full{grid-column:1/-1}
       <li><b>Raporu uygulayın.</b> Önce “Mutlaka düzeltilmesi gerekenler”, sonra “Kontrol edilmesi gerekenler” maddeleri. Sarı işaretli seçeneklerden uygun olanı bırakın. Word'de Ctrl+A, sonra F9.</li>
     </ol>
     <ul class="more">
-      <li>Dosyalar yalnızca bu tarayıcıda işlenir, hiçbir yere gönderilmez.</li>
+      <li>Dosyalar yalnızca bu tarayıcıda işlenir, hiçbir yere gönderilmez. “Kaynakları çevrimiçi doğrula” işaretlenirse yalnızca kaynakça satırları Crossref'e gönderilir; bu özellik GitHub sitesindeki sürümde çalışır (claude.ai'deki sürümde dış bağlantılar kapalıdır).</li>
       <li>İlk açılışta motor yaklaşık 20 MB indirir (birkaç saniye ile bir dakika arası). Bilgisayarda güncel Chrome, Edge ya da Firefox ile kullanın.</li>
       <li>Türkçe ya da İngilizce şablon makalenin dilinden kendiliğinden seçilir. Görsellere dokunulmaz; çözünürlükleri raporda yazar.</li>
     </ul>
@@ -134,6 +134,15 @@ label.f.full{grid-column:1/-1}
 .status{font-size:15px;color:var(--mute)}
 .bar{width:180px;height:6px;background:var(--rule);border-radius:3px;overflow:hidden;display:none}.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
 </style>
+<style>
+.opt{display:flex;gap:10px;align-items:flex-start;padding:14px 0 0;font-size:15px;max-width:76ch}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--teal);flex:none}
+.opt small{display:block;color:var(--mute);font-size:14px}
+.opt .est{color:var(--teal);font-weight:600}
+</style>
+<label class="opt"><input type="checkbox" id="refcheck"><span><b>Kaynakları çevrimiçi doğrula (Crossref, isteğe bağlı)</b>
+  <small>İşaretlenirse yalnızca kaynakça satırları (DOI ve künye metni) Crossref'e gönderilir; makalenin geri kalanı gönderilmez. DOI'nin kayıtlı olup olmadığı, künyeyle eşleşip eşleşmediği, geri çekme notu ve DOI'si yazılmamış kaynakların DOI'si raporlanır. İnternet bağlantısı gerekir.</small>
+  <small class="est" id="refEst"></small></span></label>
 <section class="go">
   <button class="btn" id="run" disabled>Biçimlendir ve kontrol et</button>
   <div class="bar" id="bar"><i id="barFill"></i></div>
@@ -171,6 +180,7 @@ const $ = id => document.getElementById(id);
 const LEVELS = [["must","Mutlaka düzeltilmesi gerekenler","var(--red)"],["should","Kontrol edilmesi gerekenler","var(--amber)"],["change","Yapılan değişiklikler","var(--teal)"],["info","Otomatik olarak uygulanan biçimlendirmeler","var(--blue)"],["ok","Uygun bulunanlar","var(--green)"]];
 const CATS = {front:"Ön kısım",structure:"Bölümler",headings:"Başlıklar",figures:"Şekiller",tables:"Tablolar",equations:"Denklemler",numbers:"Sayılar",references:"Kaynaklar",leftovers:"Şablon artığı",file:"Dosya",header:"Üst/alt bilgi",layout:"Sayfa düzeni"};
 let outName = "";
+let refInfo = null;
 let py = null, mainBytes = null, mainName = "", titleBytes = null, outDocx = null, outReport = null, idPending = false;
 const status = (t, pct) => { $("status").textContent = t; if (pct == null) { $("bar").style.display = "none"; } else { $("bar").style.display = "block"; $("barFill").style.width = pct + "%"; } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -254,6 +264,7 @@ async function detect() {
       $("confirmText").textContent = `Makale no, dosya adındaki gönderim numarasından alındı: ${info.submission_id}. Doğru mu?`;
       $("confirmBox").hidden = false;
     }
+    refInfo = { n: info.n_refs || 0, doi: info.n_doi || 0 }; showEstimate();
     refresh();
     for (const k of ["received","accepted"]) if (info[k] && !$(k).value) $(k).value = info[k];
     if (info.article_type && !$("article_type").value) $("article_type").value = /review|derleme/i.test(info.article_type) ? "review" : "research";
@@ -292,13 +303,21 @@ json.dumps(dict(rep=_rep, html=_html), ensure_ascii=False)`);
     const out = py.globals.get("_out").toJs(); outDocx = new Uint8Array(out);
     const r = JSON.parse(res); outReport = r.html; outName = r.rep.filename || (base() + "_TJSDS"); show(r.rep);
     status("Bitti. Sonuç aşağıda; Word dosyasını ve raporu indirebilirsiniz.", null);
+    if ($("refcheck").checked && (r.rep.refs || []).length) {
+      const t0 = Date.now();
+      r.rep.findings.push(...await verifyRefs(r.rep.refs));
+      show(r.rep, true);
+      py.globals.set("REPJ", JSON.stringify(r.rep));
+      outReport = await py.runPythonAsync(`import json, tjsds\ntjsds.report_html(json.loads(REPJ), FNAME)`);
+      status(`Bitti. Kaynak doğrulama ${Math.max(1, Math.round((Date.now() - t0) / 1000))} saniyede tamamlandı; sonuç rapora eklendi.`, null);
+    }
   } catch (e) {
     status("Hata: " + e.message.split("\n").filter(Boolean).slice(-1)[0], null);
   }
   refresh(true);
 });
 
-function show(rep) {
+function show(rep, stay) {
   const s = rep.summary;
   $("resTitle").textContent = s.baslik || "Sonuç";
   $("resSum").textContent = `${s.dil} makale · ${s.yazarlar || "yazar yok"} · ${s.bolum_sayisi} ana bölüm, ${s.sekil} şekil, ${s.tablo} tablo, ${s.denklem} denklem, ${s.kaynak} kaynak`;
@@ -307,7 +326,137 @@ function show(rep) {
   $("groups").innerHTML = LEVELS.filter(([k]) => counts[k]).map(([k, n, c]) => `<div class="grp"><h3 style="color:${c}">${esc(n)} (${counts[k]})</h3><ul>${
     rep.findings.filter(f => f[0] === k).map(f => `<li><b>${esc(CATS[f[1]] || f[1])}</b><span>${esc(f[2])}</span></li>`).join("")}</ul></div>`).join("");
   $("res").style.display = "block";
-  $("res").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!stay) $("res").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---- optional online reference check (Crossref) ----
+const CR = "https://api.crossref.org", CONC = 3;
+const fmtSec = s => s < 60 ? `${s} saniye` : `${Math.round(s / 60)} dakika`;
+const estimate = (nDoi, nNo) => Math.max(5, Math.ceil(((nDoi * 0.8 + nNo * 3.0) / CONC + 2) / 5) * 5);
+function showEstimate() {
+  const on = $("refcheck").checked;
+  $("refEst").textContent = !on ? "" : refInfo && refInfo.n
+    ? `Tahmini süre: yaklaşık ${fmtSec(estimate(refInfo.doi, refInfo.n - refInfo.doi))} (${refInfo.n} kaynak, ${refInfo.doi} tanesi DOI'li). Biçimlendirme bittikten sonra çalışır.`
+    : refInfo ? "Makalede kaynakça bulunamadı; doğrulama yapılmayacak." : "Tahmini süre makale seçildiğinde gösterilecek.";
+}
+$("refcheck").addEventListener("change", showEstimate);
+const fold = s => (s || "").replace(/İ/g, "i").replace(/I/g, "ı").toLocaleLowerCase("tr").replace(/ı/g, "i")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const toks = s => fold(s).split(" ").filter(w => w.length > 1);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function cr(path) {
+  for (let i = 0; i < 4; i++) {
+    let res;
+    // a refused or rate-limited answer often comes without CORS headers and looks like a network error: wait and retry
+    try { res = await fetch(CR + path, { headers: { Accept: "application/json" } }); }
+    catch (e) { if (i === 3) { const err = new Error("net"); err.net = true; throw err; } await sleep((i + 1) * 1500); continue; }
+    if (res.status === 404) return null;
+    if (res.ok) return (await res.json()).message;
+    const ra = +(res.headers.get("Retry-After") || 0);
+    await sleep(Math.min(10, ra || (i + 1) * 1.5) * 1000);
+  }
+  throw new Error("busy");
+}
+const doiPath = d => "/works/" + d.split("/").map(encodeURIComponent).join("/");
+function regInfo(m) {
+  const yrs = ["issued", "published-print", "published-online", "published"].map(k => m[k]?.["date-parts"]?.[0]?.[0]).filter(Boolean);
+  const a = (m.author || [])[0] || {};
+  const upd = (m["updated-by"] || []).map(u => ({ type: (u.type || "").toLowerCase(), doi: u.DOI || "" }));
+  return { main: (m.title || [""])[0], title: [(m.title || [""])[0], (m.subtitle || [""])[0]].join(" ").trim(), fam: a.family || a.name || "", yrs, year: yrs[0], doi: m.DOI, upd };
+}
+function compare(g, text) {
+  const have = new Set(toks(text)), share = t => t.length ? t.filter(w => have.has(w)).length / t.length : 0;
+  const titleOk = share(toks(g.title)) >= 0.85 || share(toks(g.main)) >= 0.85;
+  const fam = toks(g.fam).pop();
+  const authorOk = !fam || fold(text).slice(0, 160).split(" ").includes(fam);
+  const y = +((text.match(/\((\d{4})[a-z]?[,)]/) || [])[1] || 0);
+  const yearOk = !y || !g.yrs.length || g.yrs.some(v => Math.abs(v - y) <= 1);
+  return { titleOk, authorOk, yearOk, y };
+}
+async function checkOne(r) {
+  const text = r.text.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
+  if (r.doi) {
+    const m = await cr(doiPath(r.doi));
+    if (!m) {
+      const ag = await cr(doiPath(r.doi) + "/agency");
+      return ag ? { kind: "agency", agency: ag.agency?.label || ag.agency?.id || "başka bir" } : { kind: "notfound" };
+    }
+    const g = regInfo(m), c = compare(g, text);
+    return { kind: !(c.titleOk && c.authorOk) ? "other" : c.yearOk ? "match" : "year", g, c };
+  }
+  if (/\[(data set|dataset|veri seti)\]/i.test(r.text) || /\((n\.d\.|t\.y\.)\)/i.test(r.text) || !/\(\d{4}/.test(r.text)) return { kind: "skip" };
+  const res = await cr("/works?rows=3&query.bibliographic=" + encodeURIComponent(text.slice(0, 300)));
+  const pick = items => { for (const m of items || []) { const g = regInfo(m), c = compare(g, text); if (c.titleOk && c.authorOk && c.yearOk) return { kind: "found", g, c }; } };
+  let hit = pick(res?.items);
+  // a book: chapters and reviews of it crowd the first answers, so ask again among books only
+  if (!hit && !/,\s*\d+\s*(\([^)]*\))?\s*,\s*[\de]/.test(text)) {
+    const title = (text.match(/\)\.\s*([^.(]+)/) || ["", ""])[1], fam = (text.match(/^([^,(]+)/) || ["", ""])[1];
+    if (title) {
+      const r2 = await cr("/works?rows=5&filter=type:book,type:monograph,type:edited-book,type:reference-book&query.bibliographic=" + encodeURIComponent((title + " " + fam).slice(0, 200)));
+      hit = pick(r2?.items);
+    }
+  }
+  return hit || { kind: "nomatch" };
+}
+async function verifyRefs(refs) {
+  const nDoi = refs.filter(r => r.doi).length;
+  let left = estimate(nDoi, refs.length - nDoi), done = 0, net = 0;
+  const t0 = Date.now(), out = new Array(refs.length);
+  const tick = () => {
+    const el = (Date.now() - t0) / 1000;
+    const rem = done ? Math.max(1, Math.round(el / done * (refs.length - done))) : left;
+    status(`Kaynaklar Crossref'te doğrulanıyor: ${done}/${refs.length} · kalan yaklaşık ${fmtSec(rem)}`, Math.round(100 * done / refs.length));
+  };
+  tick();
+  let next = 0;
+  const worker = async () => {
+    while (next < refs.length) {
+      const i = next++;
+      if (net >= 3 && done === 0) { out[i] = { kind: "neterr" }; continue; }
+      try { out[i] = await checkOne(refs[i]); }
+      catch (e) { if (e.net) net++; else console.warn("refcheck", refs[i].n, e); out[i] = { kind: e.net ? "neterr" : "busy" }; }
+      done++; tick();
+    }
+  };
+  await Promise.all(Array.from({ length: CONC }, worker));
+  // one more, slower pass for those Crossref did not answer
+  for (let i = 0; i < refs.length; i++) {
+    if (out[i].kind !== "busy") continue;
+    await sleep(1500);
+    try { out[i] = await checkOne(refs[i]); } catch (e) {}
+  }
+  return refFindings(refs, out);
+}
+function refFindings(refs, out) {
+  const F = [], short = r => { const a = (r.text.match(/^([^,(]+)/) || ["", "?"])[1].trim(); const y = (r.text.match(/\((\d{4}[a-z]?|n\.d\.|t\.y\.)/) || ["", ""])[1]; return `${a}${y ? ", " + y : ""}`; };
+  const lab = i => `Kaynak ${refs[i].n} (${short(refs[i])})`;
+  const list = k => out.map((o, i) => o.kind === k ? refs[i].n : null).filter(v => v != null);
+  if (out.every(o => o.kind === "neterr"))
+    return [["info", "references", "Kaynak doğrulama yapılamamıştır: Crossref'e bağlanılamamıştır. İnternet bağlantısı kontrol edilmelidir; claude.ai üzerindeki sürümde dış bağlantılar kapalı olduğundan doğrulama yalnızca GitHub sitesindeki sürümde çalışmaktadır."]];
+  out.forEach((o, i) => {
+    const g = o.g;
+    if (g) {
+      const ret = g.upd.find(u => /retraction|withdrawal|removal/.test(u.type)) || (/^(retracted|withdrawn)\b/i.test(g.title) ? { type: "retraction", doi: g.doi } : null);
+      if (ret) F.push(["must", "references", `${lab(i)}: Crossref kaydına göre bu yayın geri çekilmiştir (${ret.type}: https://doi.org/${ret.doi}). Kaynağın metindeki kullanımı yazarla birlikte değerlendirilmelidir.`]);
+      const notes = g.upd.filter(u => /correction|erratum|expression_of_concern|corrigendum/.test(u.type));
+      if (notes.length) F.push(["should", "references", `${lab(i)}: Crossref kaydında ${notes.map(u => (u.type === "expression_of_concern" ? "endişe bildirimi" : "düzeltme") + " notu (https://doi.org/" + u.doi + ")").join(", ")} bulunmaktadır.`]);
+    }
+    if (o.kind === "other") F.push(["should", "references", `${lab(i)}: künyedeki DOI'nin başka bir yayına ait olduğu düşünülmektedir. Crossref kaydı: “${g.title}” (${g.fam || "yazar yok"}, ${g.year || "yıl yok"}). DOI kontrol edilmelidir.`]);
+    if (o.kind === "year") F.push(["should", "references", `${lab(i)}: yayın yılı Crossref kaydından farklıdır (künyede ${o.c.y}, kayıtta ${g.yrs.join("/")}).`]);
+    if (o.kind === "notfound") F.push(["should", "references", `${lab(i)}: künyedeki DOI (${refs[i].doi}) hiçbir kayıt sisteminde bulunamamıştır; DOI'nin doğruluğu kontrol edilmelidir.`]);
+    if (o.kind === "found") F.push(["should", "references", `${lab(i)}: künyede DOI bulunmamaktadır; Crossref'te eşleşen kayıt tespit edilmiştir: https://doi.org/${g.doi}. APA 6 gereği DOI'nin eklenmesi önerilir.`]);
+  });
+  const m = list("match");
+  if (m.length) F.push(["ok", "references", `Kaynak doğrulama (Crossref): ${m.length} kaynağın DOI kaydı künyeyle (başlık, ilk yazar, yıl) eşleşmektedir.`]);
+  const ag = out.map((o, i) => o.kind === "agency" ? `${refs[i].n} (${o.agency})` : null).filter(Boolean);
+  if (ag.length) F.push(["info", "references", `Kaynak doğrulama: ${ag.join(", ")} numaralı ${ag.length === 1 ? "kaynağın DOI'si" : "kaynakların DOI'leri"} Crossref dışındaki bir kayıt sisteminde (ör. arXiv, Zenodo) kayıtlıdır; başlık ve yazar karşılaştırması yapılamamıştır.`]);
+  const nm = list("nomatch");
+  if (nm.length) F.push(["info", "references", `Kaynak doğrulama: ${nm.join(", ")} numaralı ${nm.length === 1 ? "kaynak" : "kaynaklar"} Crossref'te bulunamamıştır (kitap, bildiri ya da DOI'si olmayan bir yayın olabilir); ${nm.length === 1 ? "bu kaynağın" : "bu kaynakların"} elle kontrol edilmesi önerilir.`]);
+  const sk = list("skip");
+  if (sk.length) F.push(["info", "references", `Kaynak doğrulama: ${sk.join(", ")} numaralı ${sk.length === 1 ? "kaynak" : "kaynaklar"} (veri seti, web sayfası ya da tarihsiz kaynak) doğrulamaya alınmamıştır.`]);
+  const er = out.map((o, i) => /neterr|busy/.test(o.kind) ? refs[i].n : null).filter(v => v != null);
+  if (er.length) F.push(["info", "references", `Kaynak doğrulama: ${er.join(", ")} numaralı ${er.length === 1 ? "kaynak" : "kaynaklar"} Crossref yanıt vermediği için doğrulanamamıştır.`]);
+  return F;
 }
 
 const base = () => mainName.replace(/\.docx$/i, "").replace(/[^\w.\- ğüşıöçĞÜŞİÖÇ]/g, "_");
