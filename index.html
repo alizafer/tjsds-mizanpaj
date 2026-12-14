@@ -37,7 +37,7 @@ button,input,select{font:inherit}
 .mast p{margin:0;max-width:64ch;color:var(--mute)}
 </style>
 <header class="mast"><div class="wrap">
-  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.4.4</span></div>
+  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.4.5</span></div>
   <h1>Mizanpaj aracı</h1>
   <p>Kabul edilmiş makalenin Word dosyasını yükleyin. Araç dosyayı derginin Türkçe ya da İngilizce şablonuna yerleştirir, biçimini düzeltir ve düzeltilemeyenleri raporlar. Dosyalar bu tarayıcıda işlenir, hiçbir yere gönderilmez (isteğe bağlı kaynak doğrulama açılırsa yalnızca kaynakça satırları Crossref'e gönderilir).</p>
 </div></header>
@@ -181,7 +181,7 @@ const LEVELS = [["must","Mutlaka düzeltilmesi gerekenler","var(--red)"],["shoul
 const CATS = {front:"Ön kısım",structure:"Bölümler",headings:"Başlıklar",figures:"Şekiller",tables:"Tablolar",equations:"Denklemler",numbers:"Sayılar",references:"Kaynaklar",leftovers:"Şablon artığı",file:"Dosya",header:"Üst/alt bilgi",layout:"Sayfa düzeni"};
 let outName = "";
 let refInfo = null, engineVer = "";
-const VER = "1.4.4";  // keep equal to tjsds.__version__; also busts the browser's cache of the .json files
+const VER = "1.4.5";  // keep equal to tjsds.__version__; also busts the browser's cache of the .json files
 let py = null, mainBytes = null, mainName = "", titleBytes = null, outDocx = null, outReport = null, idPending = false;
 const status = (t, pct) => { $("status").textContent = t; if (pct == null) { $("bar").style.display = "none"; } else { $("bar").style.display = "block"; $("barFill").style.width = pct + "%"; } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -365,7 +365,7 @@ function regInfo(m) {
   const yrs = ["issued", "published-print", "published-online", "published"].map(k => m[k]?.["date-parts"]?.[0]?.[0]).filter(Boolean);
   const a = (m.author || [])[0] || {};
   const upd = (m["updated-by"] || []).map(u => ({ type: (u.type || "").toLowerCase(), doi: u.DOI || "" }));
-  return { main: (m.title || [""])[0], title: [(m.title || [""])[0], (m.subtitle || [""])[0]].join(" ").trim(), fam: a.family || a.name || "", yrs, year: yrs[0], doi: m.DOI, upd };
+  return { type: m.type || "", main: (m.title || [""])[0], title: [(m.title || [""])[0], (m.subtitle || [""])[0]].join(" ").trim(), fam: a.family || a.name || "", yrs, year: yrs[0], doi: m.DOI, upd };
 }
 function compare(g, text) {
   const have = new Set(toks(text)), share = t => t.length ? t.filter(w => have.has(w)).length / t.length : 0;
@@ -430,14 +430,21 @@ async function verifyRefs(refs) {
   }
   return refFindings(refs, out);
 }
+// books and chapters: most have no DOI, so none is asked for (APA 6 gives a DOI only “if one is assigned”)
+const BOOK_TYPES = /^(book|monograph|edited-book|reference-book|book-chapter|book-section|book-part|book-set|book-series)$/;
+const looksBook = t => !/,\s*\d+\s*(\([^)]*\))?\s*,\s*[\de]/.test(t) &&
+  /(\((\d+\.\s*)?(ed|bs|baskı)\.?\)|\(Eds?\.\)|\(Ed\.\)|\(Haz\.\)|\bIn\s+[A-ZÇĞİÖŞÜ]|\bİçinde\b|\b(Press|Publishing|Publishers?|Publications?|Inc\.|Ltd\.?|Verlag|Basımevi|Springer|Wiley|Elsevier|Routledge|Sage|CRC|Chapman|Pearson|McGraw|Cambridge|Oxford|Yayınları|Yayıncılık|Yayınevi|Kitabevi|Akademi|Nobel|Seçkin|Pegem)\b|\.\s+[A-ZÇĞİÖŞÜ][\wçğıöşüÇĞİÖŞÜ .,-]{1,40}:\s*[A-ZÇĞİÖŞÜ])/.test(t);
 function refFindings(refs, out) {
   const F = [], short = r => { const a = (r.text.match(/^([^,(]+)/) || ["", "?"])[1].trim(); const y = (r.text.match(/\((\d{4}[a-z]?|n\.d\.|t\.y\.)/) || ["", ""])[1]; return `${a}${y ? ", " + y : ""}`; };
   const lab = i => `Kaynak ${refs[i].n} (${short(refs[i])})`;
   const list = k => out.map((o, i) => o.kind === k ? refs[i].n : null).filter(v => v != null);
   if (out.every(o => o.kind === "neterr"))
     return [["info", "references", "Kaynak doğrulama yapılamamıştır: Crossref'e bağlanılamamıştır. İnternet bağlantısı kontrol edilmelidir; claude.ai üzerindeki sürümde dış bağlantılar kapalı olduğundan doğrulama yalnızca GitHub sitesindeki sürümde çalışmaktadır."]];
+  const books = [];
   out.forEach((o, i) => {
     const g = o.g;
+    const isBook = (g && BOOK_TYPES.test(g.type)) || (!refs[i].doi && looksBook(refs[i].text));
+    if (isBook && (o.kind === "found" || o.kind === "nomatch")) books.push([i, o]);
     if (g) {
       const ret = g.upd.find(u => /retraction|withdrawal|removal/.test(u.type)) || (/^(retracted|withdrawn)\b/i.test(g.title) ? { type: "retraction", doi: g.doi } : null);
       if (ret) F.push(["must", "references", `${lab(i)}: Crossref kaydına göre bu yayın geri çekilmiştir (${ret.type}: https://doi.org/${ret.doi}). Kaynağın metindeki kullanımı yazarla birlikte değerlendirilmelidir.`]);
@@ -447,13 +454,17 @@ function refFindings(refs, out) {
     if (o.kind === "other") F.push(["should", "references", `${lab(i)}: künyedeki DOI'nin başka bir yayına ait olduğu düşünülmektedir. Crossref kaydı: “${g.title}” (${g.fam || "yazar yok"}, ${g.year || "yıl yok"}). DOI kontrol edilmelidir.`]);
     if (o.kind === "year") F.push(["should", "references", `${lab(i)}: yayın yılı Crossref kaydından farklıdır (künyede ${o.c.y}, kayıtta ${g.yrs.join("/")}).`]);
     if (o.kind === "notfound") F.push(["should", "references", `${lab(i)}: künyedeki DOI (${refs[i].doi}) hiçbir kayıt sisteminde bulunamamıştır; DOI'nin doğruluğu kontrol edilmelidir.`]);
-    if (o.kind === "found") F.push(["should", "references", `${lab(i)}: künyede DOI bulunmamaktadır; Crossref'te eşleşen kayıt tespit edilmiştir: https://doi.org/${g.doi}. APA 6 gereği DOI'nin eklenmesi önerilir.`]);
+    if (o.kind === "found" && !isBook) F.push(["should", "references", `${lab(i)}: künyede DOI bulunmamaktadır; Crossref'te eşleşen kayıt tespit edilmiştir: https://doi.org/${g.doi}. APA 6 gereği DOI'nin eklenmesi önerilir.`]);
   });
   const m = list("match");
   if (m.length) F.push(["ok", "references", `Kaynak doğrulama (Crossref): ${m.length} kaynağın DOI kaydı künyeyle (başlık, ilk yazar, yıl) eşleşmektedir.`]);
   const ag = out.map((o, i) => o.kind === "agency" ? `${refs[i].n} (${o.agency})` : null).filter(Boolean);
   if (ag.length) F.push(["info", "references", `Kaynak doğrulama: ${ag.join(", ")} numaralı ${ag.length === 1 ? "kaynağın DOI'si" : "kaynakların DOI'leri"} Crossref dışındaki bir kayıt sisteminde (ör. arXiv, Zenodo) kayıtlıdır; başlık ve yazar karşılaştırması yapılamamıştır.`]);
-  const nm = list("nomatch");
+  if (books.length) {
+    const withDoi = books.filter(([, o]) => o.kind === "found").map(([i, o]) => `${refs[i].n} (https://doi.org/${o.g.doi})`);
+    F.push(["info", "references", `Kaynak doğrulama: ${books.map(([i]) => refs[i].n).join(", ")} numaralı ${books.length === 1 ? "kaynak kitap, kitap bölümü ya da bildiri kitabındaki bir çalışmadır" : "kaynaklar kitap, kitap bölümü ya da bildiri kitabındaki çalışmalardır"}; bu tür yayınların çoğunda DOI bulunmadığından DOI istenmemiş ve Crossref'te bulunamamaları sorun sayılmamıştır.` + (withDoi.length ? ` Crossref'te DOI kaydı bulunanlar (istenirse eklenebilir): ${withDoi.join(", ")}.` : "")]);
+  }
+  const nm = out.map((o, i) => o.kind === "nomatch" && !books.some(([j]) => j === i) ? refs[i].n : null).filter(v => v != null);
   if (nm.length) F.push(["info", "references", `Kaynak doğrulama: ${nm.join(", ")} numaralı ${nm.length === 1 ? "kaynak" : "kaynaklar"} Crossref'te bulunamamıştır (kitap, bildiri ya da DOI'si olmayan bir yayın olabilir); ${nm.length === 1 ? "bu kaynağın" : "bu kaynakların"} elle kontrol edilmesi önerilir.`]);
   const sk = list("skip");
   if (sk.length) F.push(["info", "references", `Kaynak doğrulama: ${sk.join(", ")} numaralı ${sk.length === 1 ? "kaynak" : "kaynaklar"} (veri seti, web sayfası ya da tarihsiz kaynak) doğrulamaya alınmamıştır.`]);
