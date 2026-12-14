@@ -37,7 +37,7 @@ button,input,select{font:inherit}
 .mast p{margin:0;max-width:64ch;color:var(--mute)}
 </style>
 <header class="mast"><div class="wrap">
-  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.4.5</span></div>
+  <div class="row"><span class="jn">Turkish Journal of Statistics and Data Science</span><span>Editör ve mizanpaj ekibi için · sürüm 1.4.6</span></div>
   <h1>Mizanpaj aracı</h1>
   <p>Kabul edilmiş makalenin Word dosyasını yükleyin. Araç dosyayı derginin Türkçe ya da İngilizce şablonuna yerleştirir, biçimini düzeltir ve düzeltilemeyenleri raporlar. Dosyalar bu tarayıcıda işlenir, hiçbir yere gönderilmez (isteğe bağlı kaynak doğrulama açılırsa yalnızca kaynakça satırları Crossref'e gönderilir).</p>
 </div></header>
@@ -181,7 +181,7 @@ const LEVELS = [["must","Mutlaka düzeltilmesi gerekenler","var(--red)"],["shoul
 const CATS = {front:"Ön kısım",structure:"Bölümler",headings:"Başlıklar",figures:"Şekiller",tables:"Tablolar",equations:"Denklemler",numbers:"Sayılar",references:"Kaynaklar",leftovers:"Şablon artığı",file:"Dosya",header:"Üst/alt bilgi",layout:"Sayfa düzeni"};
 let outName = "";
 let refInfo = null, engineVer = "";
-const VER = "1.4.5";  // keep equal to tjsds.__version__; also busts the browser's cache of the .json files
+const VER = "1.4.6";  // keep equal to tjsds.__version__; also busts the browser's cache of the .json files
 let py = null, mainBytes = null, mainName = "", titleBytes = null, outDocx = null, outReport = null, idPending = false;
 const status = (t, pct) => { $("status").textContent = t; if (pct == null) { $("bar").style.display = "none"; } else { $("bar").style.display = "block"; $("barFill").style.width = pct + "%"; } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
